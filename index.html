@@ -4,50 +4,182 @@
   <meta charset="UTF-8" />
   <title>Users Table</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#ED8C4B',
+            'brand-dark': '#d97a3b',
+          }
+        }
+      }
+    }
+  </script>
 </head>
 
-<body class="bg-gray-100 p-4">
+<body class="bg-gray-100 min-h-screen p-4 md:p-6">
 
-  <div class="max-w-7xl mx-auto bg-white p-4 rounded shadow overflow-x-auto">
+  <div class="max-w-[1600px] mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
 
-    <h1 class="text-2xl font-bold mb-4">Users Data (API)</h1>
+    <!-- Header -->
+    <div class="bg-brand px-6 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold text-white">Users Data</h1>
+        <p class="text-white/70 text-xs md:text-sm mt-0.5">Fetched from JSONPlaceholder API</p>
+      </div>
+      <div id="countBadge"
+        class="bg-white/20 backdrop-blur text-white text-xs font-semibold px-3 py-1 rounded-full">
+        0 users
+      </div>
+    </div>
 
-    <table class="w-full text-sm border">
-      <thead class="bg-gray-200">
-        <tr>
-          <th class="border p-2">ID</th>
-          <th class="border p-2">Name</th>
-          <th class="border p-2">Username</th>
-          <th class="border p-2">Email</th>
-          <th class="border p-2">Phone</th>
-          <th class="border p-2">Website</th>
+    <!-- Table Wrapper -->
+    <div class="overflow-x-auto">
 
-          <th class="border p-2">Street</th>
-          <th class="border p-2">Suite</th>
-          <th class="border p-2">City</th>
-          <th class="border p-2">Zipcode</th>
+      <table class="w-full min-w-[1280px] text-xs md:text-sm">
 
-          <th class="border p-2">Lat</th>
-          <th class="border p-2">Lng</th>
+        <!-- Grouped Header Row -->
+        <thead>
+          <tr class="bg-brand/90 text-white text-xs uppercase tracking-wider">
+            <th colspan="6" class="px-3 py-2 text-left border-r border-white/20">User Info</th>
+            <th colspan="4" class="px-3 py-2 text-left border-r border-white/20">Address</th>
+            <th colspan="2" class="px-3 py-2 text-left border-r border-white/20">Geo</th>
+            <th colspan="3" class="px-3 py-2 text-left">Company</th>
+          </tr>
 
-          <th class="border p-2">Company</th>
-          <th class="border p-2">Catch Phrase</th>
-          <th class="border p-2">BS</th>
-        </tr>
-      </thead>
+          <!-- Individual Column Headers -->
+          <tr class="bg-brand text-white text-left">
+            <th class="px-3 py-2.5 w-[50px] font-medium">ID</th>
+            <th class="px-3 py-2.5 w-[150px] font-medium border-l border-white/15">Name</th>
+            <th class="px-3 py-2.5 w-[120px] font-medium border-l border-white/15">Username</th>
+            <th class="px-3 py-2.5 w-[200px] font-medium border-l border-white/15">Email</th>
+            <th class="px-3 py-2.5 w-[140px] font-medium border-l border-white/15">Phone</th>
+            <th class="px-3 py-2.5 w-[130px] font-medium border-l border-white/15">Website</th>
 
-      <tbody id="tableBody"></tbody>
-    </table>
+            <th class="px-3 py-2.5 w-[170px] font-medium border-l border-white/15">Street</th>
+            <th class="px-3 py-2.5 w-[100px] font-medium border-l border-white/15">Suite</th>
+            <th class="px-3 py-2.5 w-[120px] font-medium border-l border-white/15">City</th>
+            <th class="px-3 py-2.5 w-[110px] font-medium border-l border-white/15">Zipcode</th>
 
-    <div class="text-center mt-4">
+            <th class="px-3 py-2.5 w-[100px] font-medium border-l border-white/15">Lat</th>
+            <th class="px-3 py-2.5 w-[100px] font-medium border-l border-white/15">Lng</th>
+
+            <th class="px-3 py-2.5 w-[150px] font-medium border-l border-white/15">Name</th>
+            <th class="px-3 py-2.5 w-[200px] font-medium border-l border-white/15">Catch Phrase</th>
+            <th class="px-3 py-2.5 w-[150px] font-medium border-l border-white/15">BS</th>
+          </tr>
+        </thead>
+
+        <!-- Table Body -->
+        <tbody id="tableBody" class="text-gray-700">
+          <!-- Rows injected by JS -->
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
+      <p id="statusText" class="text-xs text-gray-400">Click "Load Users" to fetch data</p>
       <button id="loadMoreBtn"
-        class="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700">
-        Load More
+        class="bg-brand text-white text-sm font-semibold px-5 py-2.5 rounded-lg
+               hover:bg-brand-dark active:scale-95 transition-all duration-150
+               disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
+        disabled>
+        Load Users
       </button>
     </div>
 
   </div>
 
-  <script src="script.js"></script>
+ <script>
+  const API = 'https://jsonplaceholder.typicode.com/users';
+  const tbody = document.getElementById('tableBody');
+  const btn = document.getElementById('loadMoreBtn');
+  const badge = document.getElementById('countBadge');
+  const status = document.getElementById('statusText');
+
+  let usersData = [];
+  let currentIndex = 0;
+  const chunkSize = 5;
+
+  function createCell(text, classes = '') {
+    const td = document.createElement('td');
+    td.className = `px-3 py-3 break-words ${classes}`;
+    td.textContent = text;
+    return td;
+  }
+
+  function renderRow(user) {
+    const tr = document.createElement('tr');
+    tr.className = 'border-b border-gray-100 hover:bg-orange-50/60 transition-colors duration-100 align-top';
+
+    tr.appendChild(createCell(user.id, 'text-gray-400 font-mono text-[11px]'));
+    tr.appendChild(createCell(user.name, 'font-semibold text-gray-900'));
+    tr.appendChild(createCell(`@${user.username}`, 'text-gray-500'));
+    tr.appendChild(createCell(user.email, 'text-brand font-medium'));
+    tr.appendChild(createCell(user.phone, 'text-gray-500 whitespace-nowrap'));
+    tr.appendChild(createCell(user.website, 'text-brand underline decoration-brand/30 hover:decoration-brand'));
+
+    tr.appendChild(createCell(user.address.street, 'text-gray-600'));
+    tr.appendChild(createCell(user.address.suite, 'text-gray-500'));
+    tr.appendChild(createCell(user.address.city, 'text-gray-700 font-medium'));
+    tr.appendChild(createCell(user.address.zipcode, 'text-gray-500 font-mono text-[11px]'));
+
+    tr.appendChild(createCell(user.address.geo.lat, 'text-gray-400 font-mono text-[11px]'));
+    tr.appendChild(createCell(user.address.geo.lng, 'text-gray-400 font-mono text-[11px]'));
+
+    tr.appendChild(createCell(user.company.name, 'text-gray-800 font-medium'));
+    tr.appendChild(createCell(user.company.catchPhrase, 'text-gray-400 italic'));
+    tr.appendChild(createCell(user.company.bs, 'text-gray-500'));
+
+    return tr;
+  }
+
+  function renderNextChunk() {
+    const nextUsers = usersData.slice(currentIndex, currentIndex + chunkSize);
+
+    nextUsers.forEach(user => tbody.appendChild(renderRow(user)));
+
+    currentIndex += chunkSize;
+
+    badge.textContent = `${Math.min(currentIndex, usersData.length)} / ${usersData.length} users`;
+
+    if (currentIndex >= usersData.length) {
+      btn.textContent = 'All Loaded ✓';
+      btn.disabled = true;
+      status.textContent = 'All users loaded successfully';
+    } else {
+      btn.textContent = 'Load More';
+      btn.disabled = false;
+      status.textContent = `Showing ${currentIndex} of ${usersData.length} users`;
+    }
+  }
+
+  async function init() {
+    try {
+      status.textContent = 'Loading data…';
+
+      const res = await fetch(API);
+      usersData = await res.json();
+
+      // Load first 5 automatically
+      renderNextChunk();
+
+    } catch (err) {
+      status.textContent = 'Failed to load data. Try again.';
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    renderNextChunk();
+  });
+
+  // Start automatically
+  init();
+</script>
+
 </body>
 </html>
